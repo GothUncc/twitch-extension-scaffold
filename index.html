@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Twitch Extension Scaffold — Production-Ready EBS + React + PubSub Boilerplate</title>
+  <meta name="description" content="Stop fighting Twitch's docs. A working Twitch extension scaffold with correct JWT auth, rate-limited PubSub, React + Vite frontend, and Docker packaging. Built from a live production extension." />
+
+  <!-- SEO -->
+  <meta name="keywords" content="twitch extension boilerplate, twitch extension scaffold, twitch EBS nodejs, twitch extension react, twitch pubsub example, twitch extension starter, how to build twitch extension" />
+  <link rel="canonical" href="https://gothuncc.github.io/twitch-extension-scaffold/" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Twitch Extension Scaffold — Stop fighting the docs" />
+  <meta property="og:description" content="Production-ready EBS + React + PubSub boilerplate derived from a live Twitch extension. JWT auth done right, rate-limited PubSub, Docker-ready." />
+  <meta property="og:type" content="website" />
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0e0e10;
+      --surface:   #18181b;
+      --border:    #2a2a2e;
+      --purple:    #9147ff;
+      --purple-dim:#7c3aed;
+      --text:      #efeff1;
+      --muted:     #adadb8;
+      --green:     #00c896;
+      --code-bg:   #0d1117;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: var(--purple); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* ── Layout ── */
+    .container { max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
+
+    /* ── Nav ── */
+    nav {
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+    }
+    nav .container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-brand {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .nav-brand svg { width: 22px; height: 22px; fill: var(--purple); }
+    .btn {
+      display: inline-block;
+      padding: 0.5rem 1.25rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.85; text-decoration: none; }
+    .btn-primary { background: var(--purple); color: #fff; }
+    .btn-lg { padding: 0.75rem 2rem; font-size: 1rem; }
+
+    /* ── Hero ── */
+    .hero {
+      padding: 5rem 0 3.5rem;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(145, 71, 255, 0.15);
+      border: 1px solid rgba(145, 71, 255, 0.35);
+      color: #b794f4;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.9rem;
+      margin-bottom: 1.5rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+    h1 span { color: var(--purple); }
+    .hero-sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 2.5rem;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .price-note {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .price-note strong { color: var(--text); }
+
+    /* ── Problem section ── */
+    .section { padding: 3.5rem 0; border-top: 1px solid var(--border); }
+    h2 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -0.01em;
+    }
+    h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.4rem; }
+    p { color: var(--muted); }
+    p + p { margin-top: 0.75rem; }
+
+    .pain-list {
+      list-style: none;
+      margin-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+    .pain-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .pain-list li::before {
+      content: "✕";
+      color: #f87171;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 0.05rem;
+    }
+
+    /* ── Code block ── */
+    .code-pair { margin-top: 1.75rem; }
+    .code-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px 6px 0 0;
+      display: inline-block;
+    }
+    .code-label.wrong  { background: rgba(248,113,113,0.15); color: #f87171; }
+    .code-label.right  { background: rgba(0,200,150,0.12);   color: var(--green); }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 0 6px 6px 6px;
+      padding: 1.1rem 1.25rem;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      margin-bottom: 1rem;
+    }
+    code { font-family: "Fira Code", "Cascadia Code", "Consolas", monospace; }
+    .c-comment { color: #6e7681; }
+    .c-keyword  { color: #ff7b72; }
+    .c-string   { color: #a5d6ff; }
+    .c-fn       { color: #d2a8ff; }
+    .c-var      { color: #ffa657; }
+
+    /* ── What's included ── */
+    .included-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .included-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+    .included-card h3 { color: var(--text); font-size: 0.95rem; }
+    .included-card p  { font-size: 0.88rem; margin-top: 0.3rem; }
+    .included-icon { font-size: 1.4rem; margin-bottom: 0.6rem; }
+
+    /* ── Gotchas list ── */
+    .gotcha-list {
+      list-style: none;
+      margin-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .gotcha-list li {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .gotcha-num {
+      background: rgba(145, 71, 255, 0.15);
+      color: var(--purple);
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.2rem 0.55rem;
+      flex-shrink: 0;
+      margin-top: 0.1rem;
+    }
+    .gotcha-list h3 { color: var(--text); }
+    .gotcha-list p  { font-size: 0.9rem; margin-top: 0.2rem; }
+
+    /* ── CTA ── */
+    .cta-section {
+      padding: 4rem 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .cta-section h2 { margin-bottom: 0.75rem; }
+    .cta-section p  { margin-bottom: 2rem; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.5rem 0;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 600px) {
+      .hero { padding: 3rem 0 2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <span class="nav-brand">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/>
+      </svg>
+      Twitch Extension Scaffold
+    </span>
+    <a href="https://gothuncc.gumroad.com/l/gtaay" class="btn btn-primary">Get it — $25</a>
+  </div>
+</nav>
+
+<main>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">Production-ready boilerplate</div>
+      <h1>Build Twitch extensions<br /><span>without the week of pain</span></h1>
+      <p class="hero-sub">
+        A working scaffold derived from a live production extension. JWT auth, real-time PubSub,
+        React + Vite frontend, and Docker packaging — all the parts Twitch's docs leave out.
+      </p>
+      <div class="hero-actions">
+        <a href="https://gothuncc.gumroad.com/l/gtaay" class="btn btn-primary btn-lg">Get the scaffold — $25</a>
+      </div>
+      <p class="price-note"><strong>One-time purchase.</strong> Zip file, no DRM, yours to keep and modify.</p>
+    </div>
+  </section>
+
+  <!-- Problem -->
+  <section class="section">
+    <div class="container">
+      <h2>What building a Twitch extension actually looks like</h2>
+      <p>You go in thinking it'll take a weekend. Here's what actually happens:</p>
+      <ul class="pain-list">
+        <li>Two hours on mysterious 401 errors before discovering the extension secret needs to be base64-decoded before use</li>
+        <li>PubSub working locally, silently dropping messages in production because you hit Twitch's 1 msg/sec rate limit</li>
+        <li>Extension assets 404-ing on the CDN until you figure out <code>base: './'</code> is non-optional in Vite</li>
+        <li>API responses getting cached by Cloudflare and serving the same state to every viewer</li>
+        <li>Twitch's own documentation pointing to deprecated v5 API examples</li>
+      </ul>
+
+      <div class="code-pair">
+        <span class="code-label wrong">Wrong — causes "invalid signature" on every request</span>
+        <pre><code><span class="c-comment">// What every tutorial shows you</span>
+<span class="c-keyword">const</span> <span class="c-var">secret</span> = process.<span class="c-fn">env</span>.TWITCH_EXTENSION_SECRET;</code></pre>
+
+        <span class="code-label right">Correct — what the scaffold gives you</span>
+        <pre><code><span class="c-comment">// Twitch base64-encodes the secret in the developer console</span>
+<span class="c-keyword">const</span> <span class="c-var">secret</span> = <span class="c-fn">Buffer</span>.<span class="c-fn">from</span>(process.<span class="c-fn">env</span>.TWITCH_EXTENSION_SECRET, <span class="c-string">'base64'</span>);</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- What's included -->
+  <section class="section">
+    <div class="container">
+      <h2>What's in the scaffold</h2>
+      <p>Every file is functional, documented, and ready to build on.</p>
+      <div class="included-grid">
+        <div class="included-card">
+          <div class="included-icon">🔐</div>
+          <h3>JWT Middleware</h3>
+          <p>Correct base64 decode, role guards for viewer / mod / broadcaster. Drop it on any route.</p>
+        </div>
+        <div class="included-card">
+          <div class="included-icon">📡</div>
+          <h3>PubSub Broadcaster</h3>
+          <p>Per-channel queue drained at 1100ms intervals. Stays under Twitch's rate limit without you thinking about it.</p>
+        </div>
+        <div class="included-card">
+          <div class="included-icon">⚛️</div>
+          <h3>React + Vite Frontend</h3>
+          <p>Viewer panel and Config panel as separate entry points. Multi-entry build configured correctly for Twitch CDN.</p>
+        </div>
+        <div class="included-card">
+          <div class="included-icon">🗄️</div>
+          <h3>SQLite + Migrations</h3>
+          <p>libSQL client with a migration runner that's safe to rerun on every container start. No versioning table needed.</p>
+        </div>
+        <div class="included-card">
+          <div class="included-icon">🐳</div>
+          <h3>Docker + Compose</h3>
+          <p>Dockerfile and docker-compose.yml ready for local dev and production. Persistent volume for the database.</p>
+        </div>
+        <div class="included-card">
+          <div class="included-icon">📖</div>
+          <h3>README That Explains the Gotchas</h3>
+          <p>Not just the happy path. Every non-obvious decision is documented with the reason why.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The gotchas documented -->
+  <section class="section">
+    <div class="container">
+      <h2>The four things that will burn you</h2>
+      <p>All documented and solved in the scaffold.</p>
+      <ul class="gotcha-list">
+        <li>
+          <span class="gotcha-num">01</span>
+          <div>
+            <h3>The base64 JWT secret</h3>
+            <p>Twitch stores your extension secret base64-encoded in the developer console. Every tutorial passes it raw to <code>jsonwebtoken</code> and gets invalid signature errors. The scaffold decodes it correctly at startup.</p>
+          </div>
+        </li>
+        <li>
+          <span class="gotcha-num">02</span>
+          <div>
+            <h3>PubSub rate limiting</h3>
+            <p>Twitch allows exactly 1 PubSub message per second per channel. Exceed it and messages are silently dropped — no error, no retry. The scaffold queues messages per channel and drains at 1100ms intervals.</p>
+          </div>
+        </li>
+        <li>
+          <span class="gotcha-num">03</span>
+          <div>
+            <h3>Vite's <code>base: './'</code></h3>
+            <p>Twitch CDN serves your extension from a path like <code>/extensions/abc123/1.0.0/viewer.html</code>. Without <code>base: './'</code>, asset paths are absolute and 404 after upload. This is not in Twitch's Vite docs.</p>
+          </div>
+        </li>
+        <li>
+          <span class="gotcha-num">04</span>
+          <div>
+            <h3>Cloudflare caching</h3>
+            <p>If you proxy your EBS through Cloudflare or any CDN, API responses get cached and every viewer sees the same state regardless of their JWT. The scaffold sets <code>Cache-Control: no-store</code> on dynamic endpoints.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <h2>Start building, not debugging</h2>
+      <p>One-time purchase. Everything you need to ship a real Twitch extension.</p>
+      <a href="https://gothuncc.gumroad.com/l/gtaay" class="btn btn-primary btn-lg">Get the scaffold — $25</a>
+      <p class="price-note" style="margin-top:1rem;">Zip file download · MIT license · No DRM</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    Built by a developer who shipped a production Twitch extension and documented everything that went wrong.
+  </div>
+</footer>
+
+</body>
+</html>
